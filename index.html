@@ -894,6 +894,138 @@ async function runTrend() {
         setStatus('trend', '1단계: 뉴스·논문 데이터 수집 중...');
 
         const tasks = [];
+        const MANY = `\n⚠️ 가능한 한 많이 나열하라. 같은 학원의 다른 지점·다른 연도·다른 회차·다른 반도 각각 별도 항목으로 넣어라. 한 번에 최소 10~15건을 목표로, 중복 걱정 말고(중복 제거는 시스템이 함) 최대한 많이.`;
+        if (mode === 'all') {
+            // 크고 작은 모든 이벤트를 폭넓게: 브랜드당 3각도 검색
+            brands.forEach(brand => {
+                tasks.push(geminiSearchArray(`영어학원 "${brand}"이(가) **${dateLabel}** 기간에 진행한 **모든 행사·이벤트**를 크고 작은 것 가리지 말고 검색하라.
+
+"${brand}" 행사 OR 이벤트 OR 특강 OR 프로그램 OR 파티 OR 대회 site:blog.naver.com OR site:cafe.naver.com
+
+⚠️ 예시(이것만이 아니라 발견되는 모든 것 포함): 할로윈, 마켓데이, 크리스마스, 스펠링비, 북페어/독서행사, 원어민데이, 스피치/발표대회, 시상식/레벨업, 졸업식/수료식, 오픈하우스/공개수업, 어린이날, 여름·겨울 캠프, 이벤트/프로모션 등.
+⚠️ 소규모 이벤트도 반드시 포함. 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만. event_type은 행사 성격에 맞게 네가 짧게 분류하라.${MANY}
+
+JSON 배열: [{"brand":"${brand}","period":"시기(예: 2026년 3월)","event_type":"행사 분류","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+                tasks.push(geminiSearchArray(`영어학원 "${brand}"의 **${dateLabel}** 기간 계절/기념일 이벤트와 소규모 행사를 검색하라.
+
+"${brand}" 할로윈 OR 마켓데이 OR 크리스마스 OR 캠프 OR 특강 OR 시상 OR 발표회 OR 스펠링비 OR 북페어 OR 원어민데이
+
+⚠️ 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만.${MANY}
+
+JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"행사 분류","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+                tasks.push(geminiSearchArray(`영어학원 "${brand}"의 각 지점·캠퍼스별 최근 행사 후기와 공지를 **${dateLabel}** 기간으로 검색하라.
+
+"${brand}" 후기 OR 공지 OR 개최 OR 진행 OR 안내 blog.naver.com
+
+⚠️ 지점(캠퍼스)이 여러 개면 지점별로 각각 찾아라. 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만.${MANY}
+
+JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"행사 분류","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+            });
+        } else {
+            brands.forEach(brand => {
+                eventTypes.forEach(evType => {
+                    tasks.push(geminiSearchArray(`영어학원 "${brand}"의 **${dateLabel}** 기간 **${evType}** 행사 운영 사례를 검색하라:
+
+"${brand}" "${evType}" OR "${brand}" ${evType} 행사 OR 이벤트 OR 후기 blog.naver.com
+
+⚠️ 실제로 진행한 ${evType} 관련 행사·이벤트·특강·프로그램만 포함.
+⚠️ 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만.${MANY}
+
+JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"${evType}","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+                });
+            });
+        }
+        const allResults = [];
+        for (let i = 0; i < allTasks.length; i += 5) {
+            const batch = allTasks.slice(i, i + 5);
+            const results = await Promise.all(batch.map(t => geminiSearchArray(`다음 검색어로 웹을 검색하여 **${t.dateRange}** 기간에 해당하는 **${level} 영어 학원 설명회** 정보만 찾아라:
+"${t.query}"
+⚠️ 설명회만 포함: 학부모 대상 설명회, 입학설명회, 입시설명회, 간담회, 영어교육 설명회.
+❌ 제외: 일반 개강 안내, 수업 소개, 체험수업, 시간표.
+⚠️ **${level}** 대상만. ${t.dateRange} 범위 밖 제외.
+⚠️ 실제 검색 결과만. 못 찾으면 빈 배열 반환.
+JSON 배열로만 응답: [{"academy":"학원명","period":"시기","keywords":["k1","k2"],"summary":"요약","source_type":"네이버블로그/유튜브/학원홈페이지/네이버카페/기타","url":"출처 URL"}]`)));
+            results.forEach(r => allResults.push(...r));
+        }
+
+        const seen = new Set();
+        let raw = allResults.filter(item => { const k = `${item.academy}|${item.period}|${(item.summary||'').substring(0,20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        raw = filterExcluded(raw);
+        raw = filterByDateRange(raw, start, end);
+        raw = sortByPeriod(raw);
+
+        if (!raw.length) throw new Error('설명회 데이터를 찾지 못했습니다. 기간을 늘려보세요.');
+
+        setStatus('sem', `2단계: ${raw.length}건 AI 분석 중...`);
+        showProgress('sem', 65, 95, 20000, `${raw.length}건 수집 완료. AI 분석 중...`);
+
+        const brandFilter = tab === 'brand' ? `분석 대상은 [${label}] 학원이다.` : `분석 대상 지역은 ${label}이다.`;
+        // FIX #6: 현실적 기획 제약 추가
+        const result = await geminiJSON(`${INTERNAL_CONTEXT}
+
+아래는 ${dateLabel} 기간 수집된 ${level} 영어 학원 설명회 데이터 ${raw.length}건이다.
+${brandFilter}
+
+[수집 데이터]
+${JSON.stringify(capItems(raw), null, 1)}
+
+분석하여 아래 3가지를 JSON으로 정리하라.
+
+1) keywords: 설명회 핵심 키워드 빈도 추출 (12~25개). 실제 데이터 기반만.
+2) topics: **즐거움의힘 어학원**의 5개 시기별 설명회 기획안.
+
+⚠️ 주제는 학부모의 시기별 관심사/불안 중심 (새학년, 방학, 특목고, 수능 등)
+⚠️ 수집 데이터의 월별 키워드 집중도를 기반으로 기획
+⚠️ 5개 기획안 모두 서로 다른 주제와 접근
+
+⚠️ 절대 금지 기획:
+- 저자 초청 설명회, 전문가 초청 강연 등 외부 인사 섭외가 필요한 기획은 가급적 지양(정말 가치 있는 경우에만 예외)
+- "학원의 AI 활용", "AI 기반 학습" 등 확실하지 않은 기술 도입 기획
+- 학원 현장에서 원장/강사가 직접 진행할 수 없는 기획
+- 학원이 아닌 외부 기관과의 협업이 필수인 기획
+
+각 topic: month, title, target, intent, differentiator, basis_keywords(2~3개)
+
+JSON 형식으로만 응답:
+{"keywords":[{"word":"키워드","count":5}],"topics":[{"month":"7월","title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+
+        setProgress('sem', 100, '완료!');
+        renderWordCloud('sem-wordcloud', result.keywords);
+        renderTable('sem-tableBody', raw, [
+            { render: i => `<td>${sourceLink(i.academy, i.url, [i.academy, ...(i.keywords||[]), '설명회'].filter(Boolean).join(' '))}</td>` },
+            { render: i => `<td>${i.period}</td>` },
+            { render: i => `<td>${kwHtml(i.keywords)}</td>` },
+            { render: i => `<td>${i.summary}</td>` },
+            { render: i => `<td>${srcHtml(i.source_type)}</td>` },
+        ]);
+        renderTopicCards('sem-topics', result.topics);
+        setStatus('sem', '', false);
+        modUI('sem').results.style.display = 'block';
+    } catch (err) { console.error(err); showError('sem', err.message); }
+}
+
+// ============================================================================
+// MODULE 2: 교육 트렌드 분석
+// ============================================================================
+async function runTrend() {
+    const sources = getActive('trend-sourcePanel');
+    const keywords = getActive('trend-kwPanel');
+    if (!sources.length) { showError('trend', '트렌드 소스를 최소 1개 선택해주세요.'); return; }
+    if (!keywords.length) { showError('trend', '관심 키워드를 최소 1개 선택해주세요.'); return; }
+
+    const timeframe = document.getElementById('trend-timeframe').value;
+    const { start, end, label: dateLabel } = buildDateRange(timeframe);
+
+    window.__mod = 'trend'; groundingSources['trend'] = [];
+    try {
+        modUI('trend').results.style.display = 'none';
+        setStatus('trend', '1단계: 뉴스·논문 데이터 수집 중...');
+
+        const tasks = [];
 
         // 키워드를 3~4개씩 묶어서 검색 (API 호출 수 대폭 감소)
         function chunkArray(arr, size) { const out = []; for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size)); return out; }
@@ -1198,7 +1330,11 @@ JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"${evType}","ke
         }
 
         const seen = new Set();
-        let deduped = allResults.filter(item => { const k = `${item.brand}|${item.event_type}|${(item.summary||'').substring(0,20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        let deduped = allResults.filter(item => {
+            const url = (item.url || '').trim();
+            const key = /^https?:\/\//.test(url) ? url : `${item.brand}|${item.event_type}|${(item.summary||'').trim()}`;
+            if (seen.has(key)) return false; seen.add(key); return true;
+        });
         deduped = filterExcluded(deduped);
         deduped = filterByDateRange(deduped, start, end);
         deduped = sortByPeriod(deduped);
