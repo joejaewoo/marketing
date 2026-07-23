@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>즐거움의힘 어학원 마케팅 인텔리전스</title>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #ed8936;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 0; line-height: 1.6; }
+
+        /* FIX #1: header+nav seamless */
+        header { background: var(--primary); color: white; padding: 1.5rem 1rem 0; text-align: center; margin: 0; }
+        header h1 { margin: 0; font-size: 1.8rem; font-weight: 800; }
+        header p { margin: 0.4rem 0 0; opacity: 0.8; font-size: 0.95rem; }
+        .main-nav { display: flex; justify-content: center; gap: 0; background: var(--primary); padding: 1rem 1rem 0; margin: 0; }
+        .main-nav button { background: transparent; color: rgba(255,255,255,0.65); border: none; padding: 0.9rem 1.5rem; font-size: 0.95rem; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-family: inherit; }
+        .main-nav button:hover { color: white; }
+        .main-nav button.active { color: white; border-bottom-color: var(--accent); }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+        .module { display: none; }
+        .module.active { display: block; }
+
+        .filter-panel { background: var(--card-bg); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .filter-group { margin-bottom: 1.5rem; }
+        .filter-group:last-child { margin-bottom: 0; }
+        .filter-title { font-weight: 700; color: var(--primary); margin-bottom: 0.8rem; display: block; font-size: 1.05rem; }
+        .filter-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+
+        select { width: 100%; max-width: 300px; padding: 0.7rem; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem; }
+
+        .sub-tab-switcher { display: flex; gap: 0; margin-bottom: 1rem; }
+        .sub-tab-btn { flex: 1; max-width: 200px; padding: 0.65rem 1rem; border: 2px solid var(--border); background: #f7fafc; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: all 0.2s; text-align: center; font-family: inherit; }
+        .sub-tab-btn:first-child { border-radius: 8px 0 0 8px; }
+        .sub-tab-btn:last-child { border-radius: 0 8px 8px 0; }
+        .sub-tab-btn.active { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        .btn-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .sel-btn { background: #edf2f7; color: var(--text-main); border: 1px solid var(--border); padding: 0.6rem 1.1rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 0.9rem; font-family: inherit; }
+        .sel-btn.active { background: var(--secondary); color: white; border-color: var(--secondary); box-shadow: 0 4px 10px rgba(43,108,176,0.3); }
+        /* FIX #2: 전체선택 버튼 스타일 */
+        .select-all-btn { background: none; border: 1px dashed var(--text-muted); color: var(--text-muted); padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.82rem; font-family: inherit; transition: all 0.2s; }
+        .select-all-btn:hover { border-color: var(--secondary); color: var(--secondary); }
+
+        .action-area { text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed var(--border); }
+        .start-btn { background: var(--accent); color: white; border: none; padding: 1rem 2.5rem; font-size: 1.15rem; font-weight: 800; border-radius: 12px; cursor: pointer; transition: all 0.3s; font-family: inherit; }
+        .start-btn:hover { background: #dd6b20; transform: translateY(-2px); }
+        .start-btn:disabled { background: #a0aec0; cursor: not-allowed; transform: none; }
+        .status-area { margin-top: 1rem; text-align: center; font-weight: 600; color: var(--secondary); min-height: 1.5rem; }
+        .progress-wrap { display: none; margin-top: 0.8rem; background: #e2e8f0; border-radius: 8px; height: 8px; overflow: hidden; max-width: 400px; margin-left: auto; margin-right: auto; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--secondary), var(--accent)); border-radius: 8px; transition: width 0.5s ease; }
+        .progress-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; text-align: center; }
+        .error-message { color: #c53030; display: none; margin-top: 1rem; text-align: center; }
+
+        .results-area { display: none; margin-top: 2.5rem; }
+        .section-title { color: var(--primary); font-size: 1.2rem; font-weight: 800; margin: 2rem 0 1rem; }
+
+        .wordcloud-box { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 2rem; min-height: 150px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
+        .wc-word { display: inline-block; cursor: default; font-weight: 700; transition: transform 0.2s; }
+        .wc-word:hover { transform: scale(1.15); }
+
+        .data-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 0.5rem; table-layout: fixed; }
+        .data-table th { background: var(--primary); color: white; padding: 0.7rem 0.8rem; text-align: left; font-size: 0.85rem; }
+        .data-table td { padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: top; word-wrap: break-word; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: #f7fafc; }
+
+        /* FIX #4: 더보기 버튼 */
+        .show-more-btn { display: block; margin: 0.8rem auto 2rem; padding: 0.6rem 2rem; background: white; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--secondary); font-family: inherit; font-size: 0.9rem; transition: all 0.2s; }
+        .show-more-btn:hover { background: #ebf8ff; border-color: var(--secondary); }
+
+        .topic-card { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; border-left: 6px solid var(--secondary); box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; }
+        .card-badge { position: absolute; top: -14px; left: 20px; background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 20px; font-weight: 800; font-size: 1rem; }
+        .topic-title { font-size: 1.3rem; color: var(--text-main); margin: 1.3rem 0 0.8rem 0; font-weight: 800; }
+        .topic-meta { color: #4a5568; font-weight: 600; margin-bottom: 0.8rem; background: #edf2f7; display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.9rem; }
+        .kw-tag { background: #ebf8ff; color: #2b6cb0; padding: 3px 10px; border-radius: 4px; font-size: 0.82rem; font-weight: 600; margin-right: 5px; display: inline-block; margin-bottom: 4px; }
+        .source-tag { font-size: 0.75rem; color: white; padding: 2px 8px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+
+        /* 실제 참고 출처 목록 */
+        .sources-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; margin: 0.5rem 0 1.5rem; }
+        .sources-box .sources-title { font-weight: 700; color: var(--primary); font-size: 0.9rem; margin-bottom: 0.6rem; }
+        .sources-box ul { margin: 0; padding-left: 1.1rem; }
+        .sources-box li { font-size: 0.83rem; margin-bottom: 0.35rem; line-height: 1.4; }
+        .sources-box a { color: var(--secondary); text-decoration: none; }
+        .sources-box a:hover { text-decoration: underline; }
+        /* 안내 노트 */
+        .info-note { background: #fffaf0; border: 1px solid #f6e05e; color: #744210; border-radius: 8px; padding: 0.7rem 1rem; font-size: 0.85rem; margin-bottom: 1rem; line-height: 1.5; }
+        .empty-note { text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 1rem; }
+
+        /* 접근 코드 게이트 */
+        #pw-gate { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #1a365d, #2b6cb0); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        #pw-gate .pw-card { background: #fff; border-radius: 16px; padding: 2.4rem 2rem; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        #pw-gate h2 { margin: 0 0 0.3rem; color: var(--primary); font-size: 1.3rem; font-weight: 800; }
+        #pw-gate p { margin: 0 0 1.4rem; color: var(--text-muted); font-size: 0.9rem; }
+        #pw-gate input { width: 100%; padding: 0.85rem 1rem; border: 2px solid var(--border); border-radius: 10px; font-size: 1.1rem; text-align: center; letter-spacing: 0.3em; font-family: inherit; margin-bottom: 1rem; }
+        #pw-gate input:focus { outline: none; border-color: var(--secondary); }
+        #pw-gate button { width: 100%; padding: 0.9rem; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 800; cursor: pointer; font-family: inherit; transition: background 0.2s; }
+        #pw-gate button:hover { background: #dd6b20; }
+        #pw-err { color: #c53030; font-size: 0.85rem; margin-top: 0.8rem; min-height: 1rem; }
+
+        @media (max-width: 700px) {
+            .main-nav { flex-wrap: wrap; }
+            .main-nav button { flex: 1 1 45%; font-size: 0.82rem; padding: 0.7rem 0.5rem; }
+            header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="pw-gate">
+        <div class="pw-card">
+            <h2>즐거움의힘 어학원</h2>
+            <p>마케팅 인텔리전스 · 접근 코드를 입력하세요</p>
+            <input id="pw-input" type="password" inputmode="numeric" autocomplete="off" placeholder="○ ○ ○ ○" />
+            <button id="pw-btn">입장</button>
+            <div id="pw-err"></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var CODE = '7905';
+        var gate = document.getElementById('pw-gate');
+        var inp = document.getElementById('pw-input');
+        var btn = document.getElementById('pw-btn');
+        var err = document.getElementById('pw-err');
+        document.body.style.overflow = 'hidden';
+        function unlock() {
+            if (inp.value.trim() === CODE) {
+                gate.style.display = 'none';
+                document.body.style.overflow = '';
+            } else {
+                err.textContent = '접근 코드가 올바르지 않습니다.';
+                inp.value = ''; inp.focus();
+            }
+        }
+        btn.addEventListener('click', unlock);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+        setTimeout(function () { inp.focus(); }, 100);
+    })();
+    </script>
+    <header>
+        <h1>즐거움의힘 어학원 · 마케팅 인텔리전스</h1>
+        <p>AI 기반 경쟁사 분석 · 트렌드 발굴 · 설명회/블로그/행사 기획</p>
+    </header>
+
+    <nav class="main-nav">
+        <button class="active" onclick="switchModule('seminar', this)">📢 설명회 주제 발굴</button>
+        <button onclick="switchModule('trend', this)">📰 교육 트렌드 분석</button>
+        <button onclick="switchModule('blog', this)">✏️ 블로그 글감 분석</button>
+        <button onclick="switchModule('event', this)">🏫 다른 학원은 뭐하나</button>
+    </nav>
+
+    <div class="container">
+
+<!-- MODULE 1: 설명회 주제 발굴 -->
+<div id="mod-seminar" class="module active">
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label class="filter-title">1. 대상 학년군</label>
+            <div class="btn-grid" id="sem-levelPanel">
+                <button class="sel-btn active" data-value="초등" onclick="singleSelect(this)">초등</button>
+                <button class="sel-btn" data-value="중등" onclick="singleSelect(this)">중등</button>
+                <button class="sel-btn" data-value="고등" onclick="singleSelect(this)">고등</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">2. 데이터 수집 기간</label>
+            <select id="sem-timeframe">
+                <option value="1개월">최근 1개월</option>
+                <option value="3개월">최근 3개월</option>
+                <option value="6개월" selected>최근 6개월</option>
+                <option value="1년">최근 1년</option>
+                <option value="5년">최근 5년</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">3. 분석 대상 (복수 선택 가능)</label>
+            <!-- FIX #7: sub-tab uses explicit btn reference -->
+            <div class="sub-tab-switcher" id="sem-subTabs">
+                <button class="sub-tab-btn active" data-tab="region" onclick="switchSubTab('sem','region',this)">학군지</button>
+                <button class="sub-tab-btn" data-tab="brand" onclick="switchSubTab('sem','brand',this)">학원 브랜드</button>
+            </div>
+            <!-- FIX #7: region buttons have onclick -->
+            <div id="sem-regionPanel" class="btn-grid">
+                <button class="sel-btn active" data-value="대치동" onclick="multiToggle(this)">대치 (강남)</button>
+                <button class="sel-btn" data-value="목동" onclick="multiToggle(this)">목동 (양천)</button>
+                <button class="sel-btn" data-value="중계동" onclick="multiToggle(this)">중계 (노원)</button>
+                <button class="sel-btn" data-value="분당" onclick="multiToggle(this)">분당 (성남)</button>
+                <button class="sel-btn" data-value="송도" onclick="multiToggle(this)">송도 (인천)</button>
+            </div>
+            <div id="sem-brandPanel" class="btn-grid" style="display:none;"></div>
+        </div>
+        <div class="action-area">
+            <button class="start-btn" id="sem-startBtn" onclick="runSeminar()">데이터 수집 및 AI 기획 시작</button>
+            <div class="status-area" id="sem-status"></div>
+            <div class="progress-wrap" id="sem-progressWrap"><div class="progress-bar" id="sem-progressBar"></div></div>
+            <div class="progress-label" id="sem-progressLabel"></div>
+            <div class="error-message" id="sem-error"></div>
+        </div>
+    </div>
+    <div class="results-area" id="sem-results">
+        <h3 class="section-title">☁️ 설명회 키워드 워드 클라우드</h3>
+        <div class="wordcloud-box" id="sem-wordcloud"></div>
+        <h3 class="section-title" id="sem-tableTitle">🏫 학원별 설명회 키워드 분석</h3>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr><th style="width:13%">학원/출처</th><th style="width:12%">시기</th><th style="width:22%">핵심 키워드</th><th style="width:41%">설명회 골자</th><th style="width:12%">출처</th></tr></thead>
+                <tbody id="sem-tableBody"></tbody>
+            </table>
+        </div>
+        <h3 class="section-title">💡 시기별 설명회 기획 (Top 5)</h3>
+        <div id="sem-topics"></div>
+    </div>
+</div>
+
+<!-- MODULE 2: 교육 트렌드 분석 -->
+<div id="mod-trend" class="module">
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label class="filter-title">1. 트렌드 소스</label>
+            <p class="filter-desc">뉴스와 논문을 동시에 분석합니다. 최신 교육/양육/어학 관련 이슈를 설명회·간담회 기획으로 변환합니다.</p>
+            <div class="btn-grid" id="trend-sourcePanel">
+                <button class="sel-btn active" data-value="뉴스" onclick="multiToggle(this)">📰 네이버 뉴스</button>
+                <button class="sel-btn active" data-value="논문" onclick="multiToggle(this)">📄 교육 논문</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">2. 관심 키워드 (복수 선택)</label>
+            <!-- FIX #2: 전체선택 버튼 추가 -->
+            <div class="btn-grid" id="trend-kwPanel">
+                <button class="sel-btn active" data-value="영어교육" onclick="multiToggle(this)">영어교육</button>
+                <button class="sel-btn" data-value="조기영어" onclick="multiToggle(this)">조기영어</button>
+                <button class="sel-btn" data-value="AI교육" onclick="multiToggle(this)">AI교육</button>
+                <button class="sel-btn" data-value="이중언어" onclick="multiToggle(this)">이중언어</button>
+                <button class="sel-btn" data-value="특목고" onclick="multiToggle(this)">특목고/외고</button>
+                <button class="sel-btn" data-value="교육정책" onclick="multiToggle(this)">교육정책</button>
+                <button class="sel-btn" data-value="학부모양육" onclick="multiToggle(this)">학부모/양육</button>
+                <button class="sel-btn" data-value="원어민교육" onclick="multiToggle(this)">원어민교육</button>
+                <button class="sel-btn" data-value="파닉스리딩" onclick="multiToggle(this)">파닉스/리딩</button>
+                <button class="sel-btn" data-value="수능영어" onclick="multiToggle(this)">수능영어</button>
+                <button class="select-all-btn" onclick="toggleSelectAll('trend-kwPanel', this)">전체선택</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">3. 수집 기간</label>
+            <select id="trend-timeframe">
+                <option value="1주일">최근 1주일</option>
+                <option value="1개월" selected>최근 1개월</option>
+                <option value="3개월">최근 3개월</option>
+                <option value="6개월">최근 6개월</option>
+            </select>
+        </div>
+        <div class="action-area">
+            <button class="start-btn" id="trend-startBtn" onclick="runTrend()">트렌드 수집 및 기획 시작</button>
+            <div class="status-area" id="trend-status"></div>
+            <div class="progress-wrap" id="trend-progressWrap"><div class="progress-bar" id="trend-progressBar"></div></div>
+            <div class="progress-label" id="trend-progressLabel"></div>
+            <div class="error-message" id="trend-error"></div>
+        </div>
+    </div>
+    <div class="results-area" id="trend-results">
+        <h3 class="section-title">☁️ 트렌드 키워드</h3>
+        <div class="wordcloud-box" id="trend-wordcloud"></div>
+        <h3 class="section-title">📰 수집된 뉴스·논문 요약</h3>
+        <div style="overflow-x:auto;">
+            <table class="data-table" id="trend-table">
+                <thead><tr><th style="width:10%">유형</th><th style="width:15%">출처/제목</th><th style="width:12%">시기</th><th style="width:20%">키워드</th><th style="width:43%">핵심 내용</th></tr></thead>
+                <tbody id="trend-tableBody"></tbody>
+            </table>
+        </div>
+        <div id="trend-showMoreWrap"></div>
+        <h3 class="section-title">💡 설명회·간담회 기획안 (Top 5)</h3>
+        <div id="trend-topics"></div>
+    </div>
+</div>
+
+<!-- MODULE 3: 블로그 글감 분석 -->
+<div id="mod-blog" class="module">
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label class="filter-title">1. 분석 대상 브랜드 (복수 선택)</label>
+            <p class="filter-desc">선택한 영어학원 브랜드의 블로그 콘텐츠를 분석하여 블로그 포스팅 기획안을 생성합니다.</p>
+            <div class="btn-grid" id="blog-brandPanel">
+                <button class="select-all-btn" onclick="toggleSelectAll('blog-brandPanel', this)">전체선택</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">2. 분석 기간</label>
+            <select id="blog-timeframe">
+                <option value="1주일">최근 1주일</option>
+                <option value="1개월" selected>최근 1개월</option>
+                <option value="3개월">최근 3개월</option>
+            </select>
+        </div>
+        <div class="action-area">
+            <button class="start-btn" id="blog-startBtn" onclick="runBlog()">블로그 글감 분석 시작</button>
+            <div class="status-area" id="blog-status"></div>
+            <div class="progress-wrap" id="blog-progressWrap"><div class="progress-bar" id="blog-progressBar"></div></div>
+            <div class="progress-label" id="blog-progressLabel"></div>
+            <div class="error-message" id="blog-error"></div>
+        </div>
+    </div>
+    <div class="results-area" id="blog-results">
+        <h3 class="section-title">☁️ 블로그 콘텐츠 키워드</h3>
+        <div class="wordcloud-box" id="blog-wordcloud"></div>
+        <h3 class="section-title">🔍 경쟁사 블로그 콘텐츠 분석</h3>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr><th style="width:13%">브랜드</th><th style="width:12%">작성 시기</th><th style="width:20%">키워드</th><th style="width:43%">콘텐츠 요약</th><th style="width:12%">출처</th></tr></thead>
+                <tbody id="blog-tableBody"></tbody>
+            </table>
+        </div>
+        <h3 class="section-title">💡 블로그 포스팅 기획안 (Top 5)</h3>
+        <div id="blog-topics"></div>
+    </div>
+</div>
+
+<!-- MODULE 4: 다른 학원은 뭐하나 -->
+<div id="mod-event" class="module">
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label class="filter-title">1. 분석 대상 브랜드 (복수 선택)</label>
+            <p class="filter-desc">선택한 브랜드가 진행한 행사·이벤트 운영 사례를 분석합니다.</p>
+            <div class="btn-grid" id="event-brandPanel">
+                <button class="select-all-btn" onclick="toggleSelectAll('event-brandPanel', this)">전체선택</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">2. 수집 범위</label>
+            <div class="sub-tab-switcher" id="event-modeTabs">
+                <button class="sub-tab-btn active" data-tab="all" onclick="switchEventMode('all', this)">🌐 모든 행사 스캔</button>
+                <button class="sub-tab-btn" data-tab="type" onclick="switchEventMode('type', this)">🎯 유형 지정</button>
+            </div>
+            <p class="filter-desc" id="event-modeDesc">크고 작은 모든 이벤트를 폭넓게 수집합니다. 할로윈·마켓데이 같은 대표 행사부터 스펠링비, 북페어, 원어민데이, 시상식, 오픈하우스, 공개수업 등 소규모 이벤트까지 함께 찾습니다.</p>
+            <div class="btn-grid" id="event-typePanel" style="display:none;">
+                <button class="sel-btn active" data-value="방학특강" onclick="multiToggle(this)">🏖️ 방학특강</button>
+                <button class="sel-btn active" data-value="마켓데이" onclick="multiToggle(this)">🛍️ 마켓데이</button>
+                <button class="sel-btn active" data-value="할로윈" onclick="multiToggle(this)">🎃 할로윈</button>
+                <button class="sel-btn" data-value="크리스마스" onclick="multiToggle(this)">🎄 크리스마스</button>
+                <button class="sel-btn" data-value="스펠링비" onclick="multiToggle(this)">🔤 스펠링비</button>
+                <button class="sel-btn" data-value="북페어" onclick="multiToggle(this)">📚 북페어/독서행사</button>
+                <button class="sel-btn" data-value="원어민데이" onclick="multiToggle(this)">🗣️ 원어민데이</button>
+                <button class="sel-btn" data-value="스피치대회" onclick="multiToggle(this)">🎤 스피치/발표대회</button>
+                <button class="sel-btn" data-value="시상식레벨업" onclick="multiToggle(this)">🏆 시상식/레벨업</button>
+                <button class="sel-btn" data-value="졸업식수료식" onclick="multiToggle(this)">🎓 졸업식/수료식</button>
+                <button class="sel-btn" data-value="오픈하우스공개수업" onclick="multiToggle(this)">🏫 오픈하우스/공개수업</button>
+                <button class="sel-btn" data-value="어린이날" onclick="multiToggle(this)">🎈 어린이날</button>
+                <button class="sel-btn" data-value="여름겨울캠프" onclick="multiToggle(this)">⛺ 여름/겨울 캠프</button>
+                <button class="sel-btn" data-value="이벤트프로모션" onclick="multiToggle(this)">🎁 이벤트/프로모션</button>
+                <button class="select-all-btn" onclick="toggleSelectAll('event-typePanel', this)">전체선택</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-title">3. 수집 기간</label>
+            <select id="event-timeframe">
+                <option value="1개월">최근 1개월</option>
+                <option value="3개월">최근 3개월</option>
+                <option value="6개월">최근 6개월</option>
+                <option value="1년" selected>최근 1년</option>
+                <option value="2년">최근 2년</option>
+            </select>
+        </div>
+        <div class="action-area">
+            <button class="start-btn" id="event-startBtn" onclick="runEvent()">경쟁사 행사 분석 시작</button>
+            <div class="status-area" id="event-status"></div>
+            <div class="progress-wrap" id="event-progressWrap"><div class="progress-bar" id="event-progressBar"></div></div>
+            <div class="progress-label" id="event-progressLabel"></div>
+            <div class="error-message" id="event-error"></div>
+        </div>
+    </div>
+    <div class="results-area" id="event-results">
+        <h3 class="section-title">☁️ 행사 키워드</h3>
+        <div class="wordcloud-box" id="event-wordcloud"></div>
+        <h3 class="section-title">🏫 경쟁사 행사 운영 사례</h3>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr><th style="width:13%">브랜드</th><th style="width:10%">시기</th><th style="width:12%">행사 유형</th><th style="width:18%">키워드</th><th style="width:35%">운영 내용</th><th style="width:12%">출처</th></tr></thead>
+                <tbody id="event-tableBody"></tbody>
+            </table>
+        </div>
+        <div id="event-showMoreWrap"></div>
+        <h3 class="section-title">💡 즐거움의힘 어학원 행사 기획안 (Top 5)</h3>
+        <div id="event-topics"></div>
+    </div>
+</div>
+
+    </div><!-- /container -->
+
+<script>
+// ============================================================================
+// SHARED CONFIG
+// ============================================================================
+const GEMINI_API_KEY = "AQ.Ab8RN6L45MZgCO9STqmDgH2KRS6QdKnlLh2vmCmd43OXIIe_3A";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+const BRANDS = ['청담어학원','에이프릴어학원','정상어학원','최선어학원','정철어학원','폴리어학원','외대어학원','아발론어학원','ECC','SLP'];
+const WC_COLORS = ['#1a365d','#2b6cb0','#ed8936','#dd6b20','#2c7a7b','#9b2c2c','#6b46c1','#2f855a','#c05621','#3182ce','#d53f8c','#38a169'];
+const SRC_COLORS = { '네이버블로그': '#03C75A', '유튜브': '#FF0000', '학원홈페이지': '#2b6cb0', '네이버카페': '#FF6F00', '카페': '#FF6F00', '네이버뉴스': '#03C75A', '뉴스': '#03C75A', '논문': '#6b46c1', '영문논문': '#2c7a7b', '블로그': '#03C75A', '기타': '#718096' };
+
+// FIX #5: 제외 키워드
+const EXCLUDE_WORDS = ['다문화','이주','결혼','이민','이주민','다문화가정','결혼이민'];
+
+// ============================================================================
+// 즐거움의힘 어학원 내부 자료 (Notion·Slack 스냅샷) — 기획의 근거로 주입
+// ============================================================================
+const INTERNAL_CONTEXT = `[즐거움의힘 어학원 내부 자료 — 아래 정체성·교육방식·기존 운영에 맞춰 기획하라]
+· 성격: 회화·듣기·말하기 + 시험영어를 균형 있게 다루는 "어학원". 커리큘럼명 "밸런스8"(언어영어+시험영어 균형). 경기 광명 지역, 약 800명 재원.
+· 조직: 초등 "즐거움의힘" 1·2·3관 / 중등 "실력의힘" 4·5관 / RND팀. 대표원장 Chloe(22년차, 캐나다 공립학교 근무 경력), Joe 부원장. 레벨 Lv.1~12(초등), 중등 Delta/Alpha/B/A/S/TOP, 1:1 Tailor Class.
+· 교육 방식(핵심 강점): (1) I See Phonics — 93개 파닉스룰을 '가르치지 않고 체화' (2) 잉코잉 시스템 ENG-KOR-ENG 회화 체화 (3) GWS 체화수업(그래머-라이팅-스피킹 연결) (4) 딜라이풀 토론 롸이팅(Guided→Creative Writing) (5) 리딩=스피킹 체화(한영 스피킹 테스트) (6) CE/BCE·Interview·Presentation 등 스피킹 체화 프로그램 (7) 클래스 리더 시스템 (8) 철저한 예절교육.
+· 성적/관리: TRC(매일 성적표), Monthly Voca, Progress Report, 인증시험 TOSEL·NELT(Lv.7+)·고1모의고사·SR리딩지수·TOEFL로 실력을 객관화해 학부모에게 안내.
+· 설명회/간담회 논조(중요): 입시·역량 변화(서울대 역량평가·학종 평가요소 재편, "AI가 대체 못 하는 역량: 질문·소통·실행·문제발견")를 근거로, 가정의 역할(정서적 동반, 자율성 지지, 결과가 아닌 '과정·노력' 칭찬)을 학술 연구(드웩 성장 마인드셋, 반두라 자기효능감, 마시멜로 등)와 함께 제시한다. 즐힘의 역할을 4축(학업역량=자기주도·TRC / 발표역량=Presentation·말하기대회 / 공동체역량=클래스리더·팀수업·예절 / 문제발견·해결=토론·Writing·Debate)으로 설명한다. 형태: 파닉스 설명회, 레벨별 간담회, 예비중(실력의힘) 간담회, 고학년 간담회. 오프라인 진행 + 미참석 학부모용 영상 오픈. 학부모 만족 포인트: 원장 열정, 오프라인, 세심한 선물(꽃·음료).
+· 행사 자산(참고): 스펠링비, 정독왕/다독왕(AR), 숙제왕, 파닉스킹, Raz 리스닝대회, 어린이날(경매·플리마켓·상장), 어버이날(편지·삼행시), 할로윈(코스튬·미션 스테이션·보드게임·크래프트·빙고), 크리스마스, 마켓데이, 방학특강(여름·겨울), 캠프, 영어말하기대회(학부모 초청 발표회+시상). 참여·성취에는 시상·상품을 준다.
+· 소통 채널: 밴드(Band), 네이버 블로그, "즐거움톡" 카톡 채널.
+· 내부 벤치마킹 대상: 나디아잉글리쉬, 옳은영어, 목동유쌤영어, 브래니악어학원(송파), 토마스국제어학원(별내).
+
+[기획 원칙]
+- 위 교육 방식·강점을 근거로, 광명 지역 학부모 정서와 유치~초등 중심(일부 예비중)에 맞게 기획하라.
+- 기존 자산을 새 버전으로 업그레이드하거나 자연스럽게 이어지는 신규 기획을 제안하라.
+- 현장에서 원장·강사가 직접 실행 가능한 기획 우선(오프라인 + 영상 대체가 기본).
+- 출력은 반드시 유효한 JSON 하나만. 문자열 값 안에서는 큰따옴표(") 대신 작은따옴표(')를 사용하라.`;
+
+// Populate brand panels
+['sem-brandPanel','blog-brandPanel','event-brandPanel'].forEach(id => {
+    const panel = document.getElementById(id);
+    BRANDS.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'sel-btn';
+        btn.dataset.value = b;
+        btn.textContent = b;
+        btn.onclick = () => btn.classList.toggle('active');
+        panel.appendChild(btn);
+    });
+});
+
+// ============================================================================
+// SHARED UI HELPERS
+// ============================================================================
+function switchModule(name, btn) {
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    document.getElementById('mod-' + name).classList.add('active');
+    document.querySelectorAll('.main-nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function singleSelect(btn) {
+    btn.parentElement.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+function multiToggle(btn) { btn.classList.toggle('active'); }
+
+// FIX #2: 전체선택 토글
+function toggleSelectAll(panelId, toggleBtn) {
+    const btns = document.querySelectorAll(`#${panelId} .sel-btn`);
+    const allActive = [...btns].every(b => b.classList.contains('active'));
+    btns.forEach(b => { if (allActive) b.classList.remove('active'); else b.classList.add('active'); });
+    toggleBtn.textContent = allActive ? '전체선택' : '전체해제';
+}
+
+// FIX #7: sub-tab with explicit btn reference
+function switchSubTab(mod, tab, btn) {
+    document.querySelectorAll(`#${mod}-subTabs .sub-tab-btn`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const rp = document.getElementById(`${mod}-regionPanel`);
+    const bp = document.getElementById(`${mod}-brandPanel`);
+    if (tab === 'region') { rp.style.display = 'flex'; bp.style.display = 'none'; }
+    else { rp.style.display = 'none'; bp.style.display = 'flex'; }
+    window[`${mod}Tab`] = tab;
+}
+window.semTab = 'region';
+
+// 행사 수집 모드 (all = 모든 행사 스캔, type = 유형 지정)
+window.eventMode = 'all';
+function switchEventMode(mode, btn) {
+    document.querySelectorAll('#event-modeTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    window.eventMode = mode;
+    const panel = document.getElementById('event-typePanel');
+    const desc = document.getElementById('event-modeDesc');
+    if (mode === 'all') {
+        panel.style.display = 'none';
+        desc.textContent = '크고 작은 모든 이벤트를 폭넓게 수집합니다. 할로윈·마켓데이 같은 대표 행사부터 스펠링비, 북페어, 원어민데이, 시상식, 오픈하우스, 공개수업 등 소규모 이벤트까지 함께 찾습니다.';
+    } else {
+        panel.style.display = 'flex';
+        desc.textContent = '선택한 유형의 행사만 집중적으로 수집합니다.';
+    }
+}
+
+function getActive(panelId) {
+    return [...document.querySelectorAll(`#${panelId} .sel-btn.active`)].map(b => b.dataset.value);
+}
+
+// Progress helpers
+function modUI(mod) {
+    return { status: document.getElementById(`${mod}-status`), btn: document.getElementById(`${mod}-startBtn`), wrap: document.getElementById(`${mod}-progressWrap`), bar: document.getElementById(`${mod}-progressBar`), label: document.getElementById(`${mod}-progressLabel`), error: document.getElementById(`${mod}-error`), results: document.getElementById(`${mod}-results`) };
+}
+const modIntervals = {};
+function setStatus(mod, msg, working = true) {
+    const u = modUI(mod); u.status.innerText = msg; u.btn.disabled = working;
+    if (working) u.error.style.display = 'none';
+    if (!working) { u.wrap.style.display = 'none'; u.label.textContent = ''; u.bar.style.width = '0%'; if (modIntervals[mod]) clearInterval(modIntervals[mod]); }
+}
+function showProgress(mod, s, e, dur, label) {
+    const u = modUI(mod); u.wrap.style.display = 'block'; u.bar.style.width = s + '%'; u.label.textContent = label || '';
+    if (modIntervals[mod]) clearInterval(modIntervals[mod]);
+    const step = (e - s) / (dur / 300); let cur = s;
+    modIntervals[mod] = setInterval(() => { cur = Math.min(cur + step, e); u.bar.style.width = cur + '%'; if (cur >= e) clearInterval(modIntervals[mod]); }, 300);
+}
+function setProgress(mod, pct, label) { const u = modUI(mod); u.bar.style.width = pct + '%'; if (label) u.label.textContent = label; }
+function showError(mod, msg) { const u = modUI(mod); u.error.innerHTML = `⚠️ <strong>오류:</strong> ${msg}`; u.error.style.display = 'block'; setStatus(mod, '', false); }
+
+// ============================================================================
+// SHARED: Gemini
+// ============================================================================
+const groundingSources = {};
+async function geminiCall(prompt, useSearch = false, jsonMode = false) {
+    const gc = { temperature: useSearch ? 0.3 : 0.5, maxOutputTokens: 16384 };
+    if (jsonMode && !useSearch) gc.responseMimeType = 'application/json';  // 검색(grounding)과는 병행 불가
+    const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: gc };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const res = await fetch(GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(`API 오류 (${res.status}): ${e.error?.message || '알 수 없는 오류'}`); }
+    const data = await res.json();
+    const cand = data.candidates?.[0];
+    const parts = cand?.content?.parts;
+    let text = ''; if (Array.isArray(parts)) for (const p of parts) if (p.text) text += p.text;
+    if (!text) throw new Error('AI 응답이 비어 있습니다. 기간·대상을 줄여 다시 시도해보세요.');
+    return text;
+}
+
+// 관대한 JSON 파서 (모델 출력이 살짝 깨져도 최대한 복구)
+function tryParseJSON(text) {
+    let t = String(text).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    const startObj = t.indexOf('{'), startArr = t.indexOf('[');
+    const useObj = startObj !== -1 && (startArr === -1 || startObj < startArr);
+    const si = useObj ? startObj : startArr;
+    if (si > 0) t = t.slice(si);
+    // 1차 시도
+    try { return JSON.parse(t); } catch (e) {}
+    // 후행 콤마 제거 후 재시도
+    let t2 = t.replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(t2); } catch (e) {}
+    // 잘린 출력 복구: 마지막으로 온전히 닫힌 지점까지 자른 뒤 괄호 균형 맞추기
+    let best = null, depth = 0, inStr = false, esc = false, lastComplete = -1;
+    for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (esc) { esc = false; continue; }
+        if (c === '\\') { esc = true; continue; }
+        if (c === '"') inStr = !inStr;
+        if (inStr) continue;
+        if (c === '{' || c === '[') depth++;
+        else if (c === '}' || c === ']') { depth--; if (depth === 0) lastComplete = i; }
+    }
+    if (lastComplete > 0) { try { return JSON.parse(t.slice(0, lastComplete + 1)); } catch (e) {} }
+    // 마지막 온전 객체 뒤에서 잘렸으면, 열린 배열/객체를 닫아준다
+    let t3 = t.replace(/,\s*$/, '');
+    const opens = (t3.match(/[\[{]/g) || []).length, closes = (t3.match(/[\]}]/g) || []).length;
+    // 문자열 안에서 잘린 경우 따옴표 보정
+    if ((t3.match(/"/g) || []).length % 2 !== 0) t3 += '"';
+    for (let i = 0; i < opens - closes; i++) t3 += (t3.lastIndexOf('[') > t3.lastIndexOf('{')) ? ']' : '}';
+    t3 = t3.replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(t3);  // 실패하면 상위 catch로
+}
+
+async function geminiJSON(prompt, useSearch = false) {
+    const text = await geminiCall(prompt, useSearch, !useSearch);
+    return tryParseJSON(text);
+}
+async function geminiSearchArray(prompt) {
+    try { const r = await geminiJSON(prompt, true); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+
+// ============================================================================
+// SHARED: Date utils
+// ============================================================================
+function buildDateRange(tf) {
+    const end = new Date(), start = new Date();
+    const map = { '1주일': [0,0,-7], '1개월': [0,-1,0], '3개월': [0,-3,0], '6개월': [0,-6,0], '1년': [-1,0,0], '2년': [-2,0,0], '5년': [-5,0,0] };
+    const [y,m,d] = map[tf] || [0,-6,0];
+    start.setFullYear(start.getFullYear()+y); start.setMonth(start.getMonth()+m); start.setDate(start.getDate()+d);
+    const fmt = dt => `${dt.getFullYear()}년 ${dt.getMonth()+1}월`;
+    return { start, end, label: `${fmt(start)} ~ ${fmt(end)}` };
+}
+function chunkDateRange(start, end, m = 6) {
+    const fmt = dt => `${dt.getFullYear()}년 ${dt.getMonth()+1}월`;
+    const chunks = [], cur = new Date(start);
+    while (cur < end) { const ce = new Date(cur); ce.setMonth(ce.getMonth()+m); if (ce > end) ce.setTime(end.getTime()); chunks.push(`${fmt(cur)} ~ ${fmt(ce)}`); cur.setMonth(cur.getMonth()+m); }
+    return chunks.length ? chunks : [`${fmt(start)} ~ ${fmt(end)}`];
+}
+
+// FIX #5: Filter excluded content
+function filterExcluded(items) {
+    return items.filter(item => {
+        const text = JSON.stringify(item).toLowerCase();
+        return !EXCLUDE_WORDS.some(w => text.includes(w));
+    });
+}
+
+// 시기 문자열 → {year, month} 파싱 (한/영 다양한 표기 대응)
+function parsePeriodYM(s) {
+    if (!s) return null;
+    const str = String(s);
+    const ym = str.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})/);   // 2026년 3월 / 2026-03 / 2026.3
+    if (ym) return { year: +ym[1], month: +ym[2] };
+    const yOnly = str.match(/(20\d{2})/);
+    const mOnly = str.match(/(\d{1,2})\s*월/);
+    const year = yOnly ? +yOnly[1] : null;
+    const month = mOnly ? +mOnly[1] : null;
+    if (year == null && month == null) return null;
+    return { year, month };
+}
+
+function ymIndexFromDate(d) { return d.getFullYear() * 12 + d.getMonth(); }
+
+// 선택한 기간을 벗어난 항목을 코드로 강제 제외 (AI가 무시해도 여기서 걸러짐)
+function filterByDateRange(items, start, end) {
+    if (!start || !end) return items;
+    const sIdx = ymIndexFromDate(start), eIdx = ymIndexFromDate(end);
+    const sY = start.getFullYear(), eY = end.getFullYear();
+    return items.filter(it => {
+        const p = parsePeriodYM(it.period || it.month || '');
+        if (!p) return true;                              // 시기 판별 불가 → 유지
+        if (p.year == null) p.year = eY;                  // 월만 있으면 올해로 간주
+        if (p.month == null) return p.year >= sY && p.year <= eY;  // 연도만 있으면 연 단위 비교
+        const idx = p.year * 12 + (p.month - 1);
+        return idx >= sIdx && idx <= eIdx;
+    });
+}
+
+// FIX #9: Sort by period ascending (robust)
+function sortByPeriod(items) {
+    return items.sort((a, b) => {
+        const key = x => { const p = parsePeriodYM(x.period || x.month || ''); if (!p) return 999999; return (p.year || 9999) * 12 + ((p.month || 12) - 1); };
+        return key(a) - key(b);
+    });
+}
+
+// 신뢰할 수 있는 검색 링크 생성 (AI가 지어낸 url 대신 사용)
+function searchLink(displayText, query, scholar = false) {
+    const q = encodeURIComponent(query || displayText || '');
+    const url = scholar ? `https://scholar.google.com/scholar?q=${q}` : `https://search.naver.com/search.naver?query=${q}`;
+    const safe = String(displayText || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<a href="${url}" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:none;font-weight:600;" title="검색으로 원문 찾기">${safe} 🔎</a>`;
+}
+
+// AI가 실제 참고한 웹 출처 목록 렌더
+function renderSources(mod) {
+    const el = document.getElementById(`${mod}-sources`); if (!el) return;
+    const list = (groundingSources[mod] || []).filter(s => s.uri);
+    if (!list.length) { el.innerHTML = ''; return; }
+    const items = list.slice(0, 30).map(s => {
+        const t = String(s.title || s.uri).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<li><a href="${s.uri}" target="_blank" rel="noopener">${t}</a></li>`;
+    }).join('');
+    el.innerHTML = `<div class="sources-box"><div class="sources-title">🔗 AI가 실제 참고한 웹 출처 (${list.length}건)</div><ul>${items}</ul></div>`;
+}
+
+// ============================================================================
+// SHARED: Renderers
+// ============================================================================
+function renderWordCloud(id, keywords) {
+    const box = document.getElementById(id); box.innerHTML = '';
+    if (!keywords?.length) { box.textContent = '키워드 데이터 없음'; return; }
+    // FIX #5: filter wordcloud keywords
+    keywords = keywords.filter(kw => !EXCLUDE_WORDS.some(w => kw.word.includes(w)));
+    const maxC = Math.max(...keywords.map(k => k.count));
+    keywords.sort(() => Math.random() - 0.5);
+    keywords.forEach((kw, i) => {
+        const ratio = maxC > 1 ? (kw.count - 1) / (maxC - 1) : 0.5;
+        const span = document.createElement('span');
+        span.className = 'wc-word'; span.textContent = kw.word;
+        span.title = `${kw.word} (${kw.count}회)`;
+        span.style.fontSize = (0.85 + ratio * 1.95) + 'rem';
+        span.style.color = WC_COLORS[i % WC_COLORS.length];
+        span.style.opacity = 0.55 + ratio * 0.45;
+        box.appendChild(span);
+    });
+}
+
+// FIX #4: renderTable with optional "더보기" (limit parameter)
+function renderTable(tbodyId, items, columns, limit = 0, showMoreWrapId = null) {
+    const body = document.getElementById(tbodyId); body.innerHTML = '';
+    if (!items?.length) { body.innerHTML = `<tr><td colspan="${columns.length}" style="text-align:center;color:#999;">데이터 없음</td></tr>`; if (showMoreWrapId) document.getElementById(showMoreWrapId).innerHTML = ''; return; }
+
+    const display = (limit > 0 && items.length > limit) ? items.slice(0, limit) : items;
+    const hidden = (limit > 0 && items.length > limit) ? items.slice(limit) : [];
+
+    display.forEach(item => { const tr = document.createElement('tr'); tr.innerHTML = columns.map(c => c.render(item)).join(''); body.appendChild(tr); });
+
+    if (showMoreWrapId) {
+        const wrap = document.getElementById(showMoreWrapId); wrap.innerHTML = '';
+        if (hidden.length > 0) {
+            const btn = document.createElement('button');
+            btn.className = 'show-more-btn';
+            btn.textContent = `더보기 (+${hidden.length}건)`;
+            btn.onclick = () => {
+                hidden.forEach(item => { const tr = document.createElement('tr'); tr.innerHTML = columns.map(c => c.render(item)).join(''); body.appendChild(tr); });
+                wrap.innerHTML = '';
+            };
+            wrap.appendChild(btn);
+        }
+    }
+}
+
+function renderTopicCards(id, topics, badgePrefix = '') {
+    const container = document.getElementById(id); container.innerHTML = '';
+    if (!topics?.length) return;
+    topics.forEach(t => {
+        const card = document.createElement('div'); card.className = 'topic-card';
+        const badge = t.month ? `${t.month} 추천` : (t.type || '');
+        card.innerHTML = `
+            ${badge ? `<div class="card-badge">${badgePrefix}${badge}</div>` : ''}
+            <h4 class="topic-title">${t.title}</h4>
+            <div class="topic-meta">🎯 ${t.target}</div>
+            ${t.basis_keywords ? `<div style="margin-bottom:0.8rem;">${t.basis_keywords.map(k => `<span class="kw-tag">📊 ${k}</span>`).join('')}</div>` : ''}
+            <p style="margin:0 0 0.8rem; line-height:1.7;">${t.intent}</p>
+            ${t.differentiator ? `<p style="margin:0; color:#2b6cb0; font-weight:600;">💎 차별점: ${t.differentiator}</p>` : ''}
+        `;
+        container.appendChild(card);
+    });
+}
+
+function capItems(a, n) { return (a || []).slice(0, n || 45); }
+function kwHtml(kws) { return (kws||[]).map(k => `<span style="background:#edf2f7;padding:2px 7px;border-radius:4px;font-size:0.8rem;margin:2px;display:inline-block;">${k}</span>`).join(' '); }
+function srcHtml(type) { return `<span class="source-tag" style="background:${SRC_COLORS[type]||SRC_COLORS['기타']};">${type||'기타'}</span>`; }
+function linkify(text, url) { return url ? `<a href="${url}" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:none;font-weight:600;" title="${url}">${text} ↗</a>` : `<span style="font-weight:600;">${text}</span>`; }
+
+// ============================================================================
+// MODULE 1: 설명회 주제 발굴
+// ============================================================================
+async function runSeminar() {
+    const tab = window.semTab;
+    const panelId = tab === 'region' ? 'sem-regionPanel' : 'sem-brandPanel';
+    const targets = getActive(panelId);
+    if (!targets.length) { showError('sem', '분석 대상을 최소 1개 선택해주세요.'); return; }
+
+    const level = getActive('sem-levelPanel')[0] || '초등';
+    const timeframe = document.getElementById('sem-timeframe').value;
+    const { start, end, label: dateLabel } = buildDateRange(timeframe);
+    const chunks = chunkDateRange(start, end);
+    const label = targets.join(', ');
+
+    window.__mod = 'sem'; groundingSources['sem'] = [];
+    try {
+        modUI('sem').results.style.display = 'none';
+        document.getElementById('sem-tableTitle').textContent = tab === 'brand' ? `🏫 ${label} 설명회 키워드 분석` : `🏫 ${label} 지역 학원별 설명회 키워드 분석`;
+
+        setStatus('sem', `[${label}] 1단계: 웹 데이터 수집 중...`);
+        showProgress('sem', 0, 60, 40000, `${chunks.length}개 구간 검색 중...`);
+
+        const queries = [];
+        targets.forEach(t => {
+            if (tab === 'brand') {
+                queries.push(`"${t}" 설명회 ${level}`, `"${t}" 입학설명회 OR 입시설명회 ${level}`, `site:blog.naver.com OR site:cafe.naver.com "${t}" 설명회`, `"${t}" 영어 설명회 OR 학부모 ${level}`);
+            } else {
+                queries.push(`${t} ${level} 영어 학원 설명회`, `${t} ${level} 영어 입시 설명회 OR 특목고 영어 설명회`, `site:blog.naver.com OR site:cafe.naver.com ${t} ${level} 영어 설명회`, `site:youtube.com ${t} ${level} 영어 학원 설명회`);
+            }
+        });
+
+        const allTasks = [];
+        for (const q of queries) for (const chunk of chunks) allTasks.push({ query: q, dateRange: chunk });
+
+        const allResults = [];
+        for (let i = 0; i < allTasks.length; i += 5) {
+            const batch = allTasks.slice(i, i + 5);
+            const results = await Promise.all(batch.map(t => geminiSearchArray(`다음 검색어로 웹을 검색하여 **${t.dateRange}** 기간에 해당하는 **${level} 영어 학원 설명회** 정보만 찾아라:
+"${t.query}"
+⚠️ 설명회만 포함: 학부모 대상 설명회, 입학설명회, 입시설명회, 간담회, 영어교육 설명회.
+❌ 제외: 일반 개강 안내, 수업 소개, 체험수업, 시간표.
+⚠️ **${level}** 대상만. ${t.dateRange} 범위 밖 제외.
+⚠️ 실제 검색 결과만. 못 찾으면 빈 배열 반환.
+JSON 배열로만 응답: [{"academy":"학원명","period":"시기","keywords":["k1","k2"],"summary":"요약","source_type":"네이버블로그/유튜브/학원홈페이지/네이버카페/기타","url":"출처 URL"}]`)));
+            results.forEach(r => allResults.push(...r));
+        }
+
+        const seen = new Set();
+        let raw = allResults.filter(item => { const k = `${item.academy}|${item.period}|${(item.summary||'').substring(0,20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        raw = filterExcluded(raw);
+        raw = filterByDateRange(raw, start, end);
+        raw = sortByPeriod(raw);
+
+        if (!raw.length) throw new Error('설명회 데이터를 찾지 못했습니다. 기간을 늘려보세요.');
+
+        setStatus('sem', `2단계: ${raw.length}건 AI 분석 중...`);
+        showProgress('sem', 65, 95, 20000, `${raw.length}건 수집 완료. AI 분석 중...`);
+
+        const brandFilter = tab === 'brand' ? `분석 대상은 [${label}] 학원이다.` : `분석 대상 지역은 ${label}이다.`;
+        // FIX #6: 현실적 기획 제약 추가
+        const result = await geminiJSON(`${INTERNAL_CONTEXT}
+
+아래는 ${dateLabel} 기간 수집된 ${level} 영어 학원 설명회 데이터 ${raw.length}건이다.
+${brandFilter}
+
+[수집 데이터]
+${JSON.stringify(capItems(raw), null, 1)}
+
+분석하여 아래 3가지를 JSON으로 정리하라.
+
+1) keywords: 설명회 핵심 키워드 빈도 추출 (12~25개). 실제 데이터 기반만.
+2) topics: **즐거움의힘 어학원**의 5개 시기별 설명회 기획안.
+
+⚠️ 주제는 학부모의 시기별 관심사/불안 중심 (새학년, 방학, 특목고, 수능 등)
+⚠️ 수집 데이터의 월별 키워드 집중도를 기반으로 기획
+⚠️ 5개 기획안 모두 서로 다른 주제와 접근
+
+⚠️ 절대 금지 기획:
+- 저자 초청 설명회, 전문가 초청 강연 등 외부 인사 섭외가 필요한 기획은 가급적 지양(정말 가치 있는 경우에만 예외)
+- "학원의 AI 활용", "AI 기반 학습" 등 확실하지 않은 기술 도입 기획
+- 학원 현장에서 원장/강사가 직접 진행할 수 없는 기획
+- 학원이 아닌 외부 기관과의 협업이 필수인 기획
+
+각 topic: month, title, target, intent, differentiator, basis_keywords(2~3개)
+
+JSON 형식으로만 응답:
+{"keywords":[{"word":"키워드","count":5}],"topics":[{"month":"7월","title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+
+        setProgress('sem', 100, '완료!');
+        renderWordCloud('sem-wordcloud', result.keywords);
+        renderTable('sem-tableBody', raw, [
+            { render: i => `<td>${searchLink(i.academy, `${i.academy} 설명회`)}</td>` },
+            { render: i => `<td>${i.period}</td>` },
+            { render: i => `<td>${kwHtml(i.keywords)}</td>` },
+            { render: i => `<td>${i.summary}</td>` },
+            { render: i => `<td>${srcHtml(i.source_type)}</td>` },
+        ]);
+        renderTopicCards('sem-topics', result.topics);
+        setStatus('sem', '', false);
+        modUI('sem').results.style.display = 'block';
+    } catch (err) { console.error(err); showError('sem', err.message); }
+}
+
+// ============================================================================
+// MODULE 2: 교육 트렌드 분석
+// ============================================================================
+async function runTrend() {
+    const sources = getActive('trend-sourcePanel');
+    const keywords = getActive('trend-kwPanel');
+    if (!sources.length) { showError('trend', '트렌드 소스를 최소 1개 선택해주세요.'); return; }
+    if (!keywords.length) { showError('trend', '관심 키워드를 최소 1개 선택해주세요.'); return; }
+
+    const timeframe = document.getElementById('trend-timeframe').value;
+    const { start, end, label: dateLabel } = buildDateRange(timeframe);
+
+    window.__mod = 'trend'; groundingSources['trend'] = [];
+    try {
+        modUI('trend').results.style.display = 'none';
+        setStatus('trend', '1단계: 뉴스·논문 데이터 수집 중...');
+
+        const tasks = [];
+
+        // 키워드를 3~4개씩 묶어서 검색 (API 호출 수 대폭 감소)
+        function chunkArray(arr, size) { const out = []; for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size)); return out; }
+        const kwChunks = chunkArray(keywords, 4);
+
+        if (sources.includes('뉴스')) {
+            kwChunks.forEach(chunk => {
+                const kwList = chunk.join(', ');
+                tasks.push(geminiSearchArray(`오늘은 ${new Date().getFullYear()}년 ${new Date().getMonth()+1}월이다. 반드시 **${dateLabel}** 기간(그 사이에 발행된 것)만 대상으로, 최신 한국 교육/양육/어학 관련 **뉴스 기사**를 검색하라:
+키워드: ${kwList}
+
+각 키워드별로 관련 뉴스를 최소 2건씩 찾아라.
+⚠️ 반드시 ${dateLabel} 기간 안에 발행된 기사만. 그보다 오래된 기사는 절대 포함하지 마라.
+⚠️ 뉴스 기사만 포함. 블로그/카페 제외.
+⚠️ 어학원, 영어교육, 학부모와 관련성이 높은 뉴스만 포함.
+⚠️ 다문화, 이주, 결혼이민, 이주민 관련 뉴스는 절대 제외.
+⚠️ ${dateLabel} 범위 밖 제외. 실제 검색 결과만.
+
+JSON 배열: [{"type":"뉴스","source":"언론사명 또는 기사제목","period":"시기","keywords":["k1","k2"],"summary":"핵심 내용 2~3문장","url":"기사 URL"}]
+못 찾으면 빈 배열.`));
+            });
+        }
+
+        if (sources.includes('논문')) {
+            kwChunks.forEach(chunk => {
+                const kwList = chunk.join(', ');
+                // 한국 논문
+                tasks.push(geminiSearchArray(`다음 키워드들과 관련된 최신 한국 영어교육 **학술 논문·연구**를 검색하라:
+키워드: ${kwList}
+
+RISS, KCI, Google Scholar 등에서 각 키워드별 관련 논문을 최소 2건씩 찾아라.
+⚠️ 학술 논문, 연구 보고서, 학회 발표 자료만 포함.
+⚠️ 어학원, 영어교육, 학습법, 교수법과 관련 있는 논문만 포함.
+⚠️ 다문화, 이주, 결혼이민 관련 논문은 절대 제외.
+⚠️ 실제 검색 결과만. 논문 제목과 저자/학회명을 정확히 명시하라.
+
+JSON 배열: [{"type":"논문","source":"논문 제목 (저자/학회명)","period":"발표 시기","keywords":["k1","k2"],"summary":"연구 내용·결과 2~3문장","url":"논문 URL (RISS/KCI/DOI 링크)"}]
+못 찾으면 빈 배열.`));
+
+                // 영문 논문
+                const kwMap = { '영어교육':'English language teaching EFL', '조기영어':'early English education young learners', 'AI교육':'AI language learning CALL', '이중언어':'bilingual education bilingualism', '특목고':'English for academic purposes EAP', '교육정책':'language education policy', '학부모양육':'parental involvement language learning', '원어민교육':'native speaker teaching ESL', '파닉스리딩':'phonics reading instruction literacy', '수능영어':'English assessment standardized testing' };
+                const enTerms = chunk.map(k => kwMap[k] || k).join(', ');
+                tasks.push(geminiSearchArray(`Search for recent **English-language academic papers** related to these topics:
+Topics: ${enTerms}
+
+Search Google Scholar, ERIC, SSCI journals for recent papers (2022-2026). Find at least 2 papers per topic.
+⚠️ Only peer-reviewed journal articles, conference papers, or research reports.
+⚠️ Must be relevant to: English language teaching, EFL/ESL, language learning methods, or language education.
+⚠️ Exclude: multicultural education, immigration, marriage migration topics.
+⚠️ Only real search results. Provide exact paper title and author/journal.
+⚠️ Write the summary in Korean (한국어로 요약).
+
+JSON array: [{"type":"영문논문","source":"Paper Title (Author, Journal)","period":"Publication year","keywords":["k1","k2"],"summary":"한국어로 연구 내용·결과 2~3문장 요약","url":"Paper URL (DOI or Google Scholar link)"}]
+Return empty array if nothing found.`));
+            });
+        }
+
+        showProgress('trend', 0, 60, 15000, `${tasks.length}건 검색 중...`);
+        const results = await Promise.all(tasks);
+        let raw = results.flat();
+
+        // Dedup + FIX #5: exclude
+        const seen = new Set();
+        raw = raw.filter(item => { const k = `${item.source}|${(item.summary||'').substring(0,20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        raw = filterExcluded(raw);
+        const beforeDate = raw.length;
+        raw = filterByDateRange(raw, start, end);
+        const droppedByDate = beforeDate - raw.length;
+        raw = sortByPeriod(raw);
+
+        if (!raw.length) throw new Error('선택 기간 내 데이터를 찾지 못했습니다. 논문은 발행 주기가 길어 최근 1~3개월에는 거의 없으니, 기간을 6개월 이상으로 넓혀보세요.');
+
+        setStatus('trend', `2단계: ${raw.length}건 AI 분석 중...`);
+        showProgress('trend', 65, 95, 20000, `${raw.length}건 수집 완료. 기획 중...`);
+
+        // FIX #6: 현실적 기획 제약 추가
+        const result = await geminiJSON(`${INTERNAL_CONTEXT}
+
+아래는 ${dateLabel} 기간 수집된 교육/양육/어학 관련 뉴스·논문 데이터 ${raw.length}건이다.
+
+[수집 데이터]
+${JSON.stringify(capItems(raw), null, 1)}
+
+이 데이터를 분석하여 **즐거움의힘 어학원이 진행할 설명회·간담회 기획안**으로 변환하라.
+
+1) keywords: 트렌드 핵심 키워드 빈도 추출 (12~25개)
+2) topics: 영어학원 설명회·간담회 기획안 5개.
+
+⚠️ 기획 방향:
+- 각 트렌드를 "학부모가 왜 관심을 가질까?" 관점으로 변환
+- 뉴스 트렌드는 시의성 있는 설명회 주제로
+- 논문 트렌드는 "전문가 근거 기반" 간담회 주제로
+- 5개 모두 서로 다른 주제와 접근
+
+⚠️ 절대 금지 기획:
+- 저자 초청, 전문가 초청, 외부 인사 섭외가 필요한 기획은 가급적 지양(정말 가치 있는 경우에만 예외)
+- "학원의 AI 활용", "AI 기반 학습" 등 확실하지 않은 기술 도입 기획
+- 학원 현장에서 원장/강사가 직접 진행할 수 없는 기획
+- 다문화, 이주, 결혼이민 관련 주제
+
+⚠️ 현실적 기획만:
+- 원장/강사가 직접 발표·진행하는 설명회
+- 학원 시설 내에서 가능한 간담회
+- 기존 커리큘럼·프로그램을 활용한 기획
+
+각 topic: month(추천 시기), title, target, intent, differentiator, basis_keywords(근거 키워드 2~3개)
+
+JSON만:
+{"keywords":[{"word":"","count":0}],"topics":[{"month":"","title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+
+        setProgress('trend', 100, '완료!');
+        renderWordCloud('trend-wordcloud', result.keywords);
+        // 기간 밖으로 걸러진 항목이 있으면 안내
+        const trendTable = document.getElementById('trend-table');
+        let noteEl = document.getElementById('trend-dateNote');
+        if (droppedByDate > 0) {
+            if (!noteEl) { noteEl = document.createElement('div'); noteEl.id = 'trend-dateNote'; noteEl.className = 'info-note'; trendTable.parentNode.insertBefore(noteEl, trendTable); }
+            noteEl.textContent = `⏱️ 선택 기간(${dateLabel})을 벗어난 자료 ${droppedByDate}건을 제외했습니다. 논문은 발행 주기가 길어 짧은 기간에는 적게 나올 수 있습니다.`;
+        } else if (noteEl) { noteEl.remove(); }
+
+        // FIX #4: 15개 제한 + 더보기 / 출처는 AI가 지어낸 url 대신 검색 링크
+        const trendCols = [
+            { render: i => `<td>${srcHtml(i.type)}</td>` },
+            { render: i => { const isPaper = (i.type||'').includes('논문'); const kw = (i.keywords||[]).slice(0,2).join(' '); return `<td>${searchLink(i.source, (i.source||'') + ' ' + kw, isPaper)}</td>`; } },
+            { render: i => `<td>${i.period}</td>` },
+            { render: i => `<td>${kwHtml(i.keywords)}</td>` },
+            { render: i => `<td>${i.summary}</td>` },
+        ];
+        renderTable('trend-tableBody', raw, trendCols, 15, 'trend-showMoreWrap');
+        renderTopicCards('trend-topics', result.topics);
+        setStatus('trend', '', false);
+        modUI('trend').results.style.display = 'block';
+    } catch (err) { console.error(err); showError('trend', err.message); }
+}
+
+// ============================================================================
+// MODULE 3: 블로그 글감 분석
+// ============================================================================
+async function runBlog() {
+    const brands = getActive('blog-brandPanel');
+    if (!brands.length) { showError('blog', '브랜드를 최소 1개 선택해주세요.'); return; }
+
+    const timeframe = document.getElementById('blog-timeframe').value;
+    const { start, end, label: dateLabel } = buildDateRange(timeframe);
+
+    window.__mod = 'blog'; groundingSources['blog'] = [];
+    try {
+        modUI('blog').results.style.display = 'none';
+        setStatus('blog', `1단계: ${brands.length}개 브랜드 블로그 분석 중...`);
+        showProgress('blog', 0, 60, 30000, '블로그 데이터 수집 중...');
+
+        // FIX #8: 블로그 검색 강화 - 브랜드당 3가지 검색각도
+        const tasks = [];
+        brands.forEach(brand => {
+            // 공식 블로그 검색
+            tasks.push(geminiSearchArray(`"${brand}" 공식 블로그 포스팅을 검색하라. **${dateLabel}** 기간 게시물.
+
+⚠️ "${brand}"의 공식 블로그 또는 "${brand}" 관련 블로그 게시물만 포함.
+⚠️ 수업 소개, 프로그램 안내, 학습 후기, 행사 소식, 학부모 후기, 이벤트, 입학 안내 등 모든 콘텐츠.
+⚠️ ${dateLabel} 범위 밖 제외. 실제 검색 결과만. 최대한 많이 찾아라.
+
+JSON 배열: [{"brand":"${brand}","period":"작성 시기","keywords":["k1","k2"],"summary":"콘텐츠 요약","source_type":"네이버블로그","url":"블로그 게시물 URL"}]
+못 찾으면 빈 배열.`));
+
+            // 네이버 블로그/카페 후기 검색
+            tasks.push(geminiSearchArray(`"${brand}" 후기 OR 수강후기 OR 학원후기를 네이버에서 검색하라. **${dateLabel}** 기간.
+
+⚠️ "${brand}" 영어학원 관련 블로그 후기, 카페 후기, 체험기만 포함.
+⚠️ ${dateLabel} 범위 밖 제외. 실제 검색 결과만.
+
+JSON 배열: [{"brand":"${brand}","period":"작성 시기","keywords":["k1","k2"],"summary":"콘텐츠 요약","source_type":"네이버블로그","url":"블로그 게시물 URL"}]
+못 찾으면 빈 배열.`));
+
+            // 브랜드 소식/이벤트 검색
+            tasks.push(geminiSearchArray(`"${brand}" 이벤트 OR 소식 OR 안내 OR 특강을 검색하라. **${dateLabel}** 기간.
+
+⚠️ "${brand}" 영어학원 관련 블로그/온라인 콘텐츠만.
+⚠️ ${dateLabel} 범위 밖 제외. 실제 검색 결과만.
+
+JSON 배열: [{"brand":"${brand}","period":"작성 시기","keywords":["k1","k2"],"summary":"콘텐츠 요약","source_type":"네이버블로그","url":"블로그 게시물 URL"}]
+못 찾으면 빈 배열.`));
+        });
+
+        const results = await Promise.all(tasks);
+        let raw = results.flat();
+
+        const seen = new Set();
+        raw = raw.filter(item => { const k = `${item.brand}|${(item.summary||'').substring(0,25)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        raw = filterExcluded(raw);
+        raw = filterByDateRange(raw, start, end);
+        raw = sortByPeriod(raw);
+
+        if (!raw.length) throw new Error('블로그 데이터를 찾지 못했습니다. 기간을 늘려보세요.');
+
+        setStatus('blog', `2단계: ${raw.length}건 AI 분석 중...`);
+        showProgress('blog', 65, 95, 20000, `${raw.length}건 수집 완료. 기획 중...`);
+
+        const result = await geminiJSON(`${INTERNAL_CONTEXT}
+
+아래는 ${dateLabel} 기간 수집된 영어학원 브랜드별 블로그 콘텐츠 ${raw.length}건이다.
+분석 대상 브랜드: ${brands.join(', ')}
+
+[수집 데이터]
+${JSON.stringify(capItems(raw), null, 1)}
+
+분석하여 **즐거움의힘 어학원의 블로그 포스팅 기획안**을 만들어라.
+
+1) keywords: 블로그 핵심 키워드 빈도 추출 (12~25개)
+2) topics: 즐거움의힘 어학원 블로그 포스팅 기획안 5개.
+
+⚠️ 기획 방향:
+- 경쟁사가 많이 다루는 주제 중 우리가 차별화할 수 있는 각도 발굴
+- 학부모가 검색할만한 키워드를 제목에 반영
+- 정보성 콘텐츠(학습법, 입시정보)와 감성 콘텐츠(후기, 스토리)를 섞어서
+- 5개 모두 서로 다른 주제와 형식
+
+각 topic: title(블로그 제목), target(타겟 독자), intent(기획의도 및 내용 방향), differentiator(경쟁사 대비 차별점), basis_keywords(근거 키워드 2~3개)
+
+JSON만:
+{"keywords":[{"word":"","count":0}],"topics":[{"title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+
+        setProgress('blog', 100, '완료!');
+        renderWordCloud('blog-wordcloud', result.keywords);
+        renderTable('blog-tableBody', raw, [
+            { render: i => `<td style="font-weight:700;">${i.brand}</td>` },
+            { render: i => `<td>${i.period}</td>` },
+            { render: i => `<td>${kwHtml(i.keywords)}</td>` },
+            { render: i => `<td>${i.summary}</td>` },
+            { render: i => `<td>${searchLink(i.source_type || '검색', `${i.brand} ${(i.keywords&&i.keywords[0])||''} 블로그`)}</td>` },
+        ]);
+        renderTopicCards('blog-topics', result.topics, '');
+        setStatus('blog', '', false);
+        modUI('blog').results.style.display = 'block';
+    } catch (err) { console.error(err); showError('blog', err.message); }
+}
+
+// ============================================================================
+// MODULE 4: 다른 학원은 뭐하나
+// ============================================================================
+async function runEvent() {
+    const brands = getActive('event-brandPanel');
+    if (!brands.length) { showError('event', '브랜드를 최소 1개 선택해주세요.'); return; }
+
+    const mode = window.eventMode || 'all';
+    const eventTypes = getActive('event-typePanel');
+    if (mode === 'type' && !eventTypes.length) { showError('event', '행사 유형을 최소 1개 선택하거나 "모든 행사 스캔"으로 바꿔주세요.'); return; }
+
+    const timeframe = document.getElementById('event-timeframe').value;
+    const { start, end, label: dateLabel } = buildDateRange(timeframe);
+
+    window.__mod = 'event'; groundingSources['event'] = [];
+    try {
+        modUI('event').results.style.display = 'none';
+        const scopeMsg = mode === 'all' ? '모든 행사 스캔' : `${eventTypes.length}개 유형 지정`;
+        setStatus('event', `1단계: ${brands.length}개 브랜드 · ${scopeMsg} 검색 중...`);
+        showProgress('event', 0, 60, 40000, `${dateLabel} 행사 데이터 수집 중...`);
+
+        const tasks = [];
+        if (mode === 'all') {
+            // 크고 작은 모든 이벤트를 폭넓게: 브랜드당 2각도 검색
+            brands.forEach(brand => {
+                tasks.push(geminiSearchArray(`영어학원 "${brand}"이(가) **${dateLabel}** 기간에 진행한 **모든 행사·이벤트**를 크고 작은 것 가리지 말고 최대한 많이 검색하라.
+
+"${brand}" 행사 OR 이벤트 OR 특강 OR 프로그램 OR 파티 OR 대회 site:blog.naver.com OR site:cafe.naver.com
+
+⚠️ 예시(이것만이 아니라 발견되는 모든 것 포함): 할로윈, 마켓데이, 크리스마스, 스펠링비, 북페어/독서행사, 원어민데이, 스피치/발표대회, 시상식/레벨업, 졸업식/수료식, 오픈하우스/공개수업, 어린이날, 여름·겨울 캠프, 이벤트/프로모션 등.
+⚠️ 소규모 이벤트도 반드시 포함하라.
+⚠️ 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만. event_type은 행사 성격에 맞게 네가 짧게 분류하라.
+
+JSON 배열: [{"brand":"${brand}","period":"시기(예: 2026년 3월)","event_type":"행사 분류","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+                tasks.push(geminiSearchArray(`영어학원 "${brand}"의 **${dateLabel}** 기간 계절/기념일 이벤트와 소규모 행사를 검색하라.
+
+"${brand}" 할로윈 OR 마켓데이 OR 크리스마스 OR 캠프 OR 특강 OR 시상 OR 발표회
+
+⚠️ 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만.
+
+JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"행사 분류","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+            });
+        } else {
+            brands.forEach(brand => {
+                eventTypes.forEach(evType => {
+                    tasks.push(geminiSearchArray(`영어학원 "${brand}"의 **${dateLabel}** 기간 **${evType}** 행사 운영 사례를 검색하라:
+
+"${brand}" "${evType}" OR "${brand}" ${evType} 행사 OR 이벤트
+
+⚠️ 실제로 진행한 ${evType} 관련 행사·이벤트·특강·프로그램만 포함.
+⚠️ 반드시 ${dateLabel} 기간 안의 행사만. 실제 검색 결과만.
+
+JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"${evType}","keywords":["k1","k2"],"summary":"행사 내용 요약","source_type":"네이버블로그/카페/학원홈페이지/기타","url":"출처 URL"}]
+못 찾으면 빈 배열.`));
+                });
+            });
+        }
+
+        const allResults = [];
+        for (let i = 0; i < tasks.length; i += 5) {
+            const batch = tasks.slice(i, i + 5);
+            const results = await Promise.all(batch);
+            results.forEach(r => allResults.push(...r));
+        }
+
+        const seen = new Set();
+        let deduped = allResults.filter(item => { const k = `${item.brand}|${item.event_type}|${(item.summary||'').substring(0,20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        deduped = filterExcluded(deduped);
+        deduped = filterByDateRange(deduped, start, end);
+        deduped = sortByPeriod(deduped);
+
+        if (!deduped.length) throw new Error('행사 데이터를 찾지 못했습니다. 기간을 넓히거나 브랜드를 추가해보세요.');
+
+        setStatus('event', `2단계: ${deduped.length}건 AI 분석 중...`);
+        showProgress('event', 65, 95, 20000, `${deduped.length}건 수집 완료. 기획 중...`);
+
+        const scopeLine = mode === 'all' ? '모든 유형의 행사(크고 작은 이벤트 포함)' : eventTypes.join(', ');
+        const result = await geminiJSON(`${INTERNAL_CONTEXT}
+
+아래는 ${dateLabel} 기간 수집된 영어학원 브랜드별 행사 운영 데이터 ${deduped.length}건이다.
+분석 대상 브랜드: ${brands.join(', ')}
+분석 대상 행사: ${scopeLine}
+
+[수집 데이터]
+${JSON.stringify(capItems(deduped), null, 1)}
+
+분석하여 **즐거움의힘 어학원의 행사 세부 기획안**을 만들어라.
+
+1) keywords: 행사 관련 핵심 키워드 빈도 추출 (12~25개)
+2) topics: 즐거움의힘 어학원 행사 기획안 5개. 대형 행사만이 아니라 손쉽게 자주 할 수 있는 소규모 이벤트도 섞어라.
+
+⚠️ 기획 방향:
+- 경쟁사가 어떻게 운영했는지 구체적으로 분석한 뒤, 즐거움의힘 어학원만의 차별화된 행사 기획
+- 각 행사의 목적(신규 유치, 재원생 만족, 브랜딩, 학부모 관계 등)을 명확히
+- 세부 운영 방향: 컨셉, 프로그램 구성, 홍보 방법, 예상 효과 포함
+- 5개 모두 서로 다른 행사 유형과 접근 (대형 1~2개 + 소규모 3~4개 권장)
+
+⚠️ 절대 금지:
+- 외부 전문가/저자 초청 기획은 가급적 지양(정말 가치 있는 경우에만 예외)
+- AI 활용 등 확실하지 않은 기술 도입
+- 학원 현장에서 직접 실행 불가능한 기획
+
+각 topic: type(행사 유형), title(행사명), target(대상), intent(세부 운영 방향 3~5문장), differentiator(경쟁사 대비 차별점), basis_keywords(근거 키워드 2~3개)
+
+JSON만:
+{"keywords":[{"word":"","count":0}],"topics":[{"type":"","title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+
+        setProgress('event', 100, '완료!');
+        renderWordCloud('event-wordcloud', result.keywords);
+        renderTable('event-tableBody', deduped, [
+            { render: i => `<td style="font-weight:700;">${i.brand}</td>` },
+            { render: i => `<td>${i.period}</td>` },
+            { render: i => `<td><span style="background:#edf2f7;padding:2px 8px;border-radius:4px;font-size:0.82rem;font-weight:600;">${i.event_type}</span></td>` },
+            { render: i => `<td>${kwHtml(i.keywords)}</td>` },
+            { render: i => `<td>${i.summary}</td>` },
+            { render: i => `<td>${searchLink(i.source_type || '검색', `${i.brand} ${i.event_type||''}`)}</td>` },
+        ], 20, 'event-showMoreWrap');
+        renderTopicCards('event-topics', result.topics, '');
+        setStatus('event', '', false);
+        modUI('event').results.style.display = 'block';
+    } catch (err) { console.error(err); showError('event', err.message); }
+}
+</script>
+</body>
+</html>
