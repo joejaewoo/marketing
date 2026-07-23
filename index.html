@@ -652,6 +652,17 @@ function searchLink(displayText, query, scholar = false) {
     return `<a href="${url}" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:none;font-weight:600;" title="검색으로 원문 찾기">${safe} 🔎</a>`;
 }
 
+// URL이 있으면 그 글로 바로 연결, 없으면 구체적 검색으로 폴백
+function isRealUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+/.test(u.trim()); }
+function sourceLink(displayText, url, query, scholar = false) {
+    if (isRealUrl(url)) {
+        const clean = url.trim().replace(/"/g, '');
+        const safe = String(displayText || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<a href="${clean}" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:none;font-weight:600;" title="${clean}">${safe} 🔎</a>`;
+    }
+    return searchLink(displayText, query, scholar);
+}
+
 // AI가 실제 참고한 웹 출처 목록 렌더
 function renderSources(mod) {
     const el = document.getElementById(`${mod}-sources`); if (!el) return;
@@ -826,7 +837,7 @@ JSON 형식으로만 응답:
         setProgress('sem', 100, '완료!');
         renderWordCloud('sem-wordcloud', result.keywords);
         renderTable('sem-tableBody', raw, [
-            { render: i => `<td>${searchLink(i.academy, `${i.academy} 설명회`)}</td>` },
+            { render: i => `<td>${sourceLink(i.academy, i.url, [i.academy, ...(i.keywords||[]), '설명회'].filter(Boolean).join(' '))}</td>` },
             { render: i => `<td>${i.period}</td>` },
             { render: i => `<td>${kwHtml(i.keywords)}</td>` },
             { render: i => `<td>${i.summary}</td>` },
@@ -979,7 +990,7 @@ JSON만:
         // FIX #4: 15개 제한 + 더보기 / 출처는 AI가 지어낸 url 대신 검색 링크
         const trendCols = [
             { render: i => `<td>${srcHtml(i.type)}</td>` },
-            { render: i => { const isPaper = (i.type||'').includes('논문'); const kw = (i.keywords||[]).slice(0,2).join(' '); return `<td>${searchLink(i.source, (i.source||'') + ' ' + kw, isPaper)}</td>`; } },
+            { render: i => { const isPaper = (i.type||'').includes('논문'); const kw = (i.keywords||[]).join(' '); return `<td>${sourceLink(i.source, i.url, (i.source||'') + ' ' + kw, isPaper)}</td>`; } },
             { render: i => `<td>${i.period}</td>` },
             { render: i => `<td>${kwHtml(i.keywords)}</td>` },
             { render: i => `<td>${i.summary}</td>` },
@@ -1084,7 +1095,7 @@ JSON만:
             { render: i => `<td>${i.period}</td>` },
             { render: i => `<td>${kwHtml(i.keywords)}</td>` },
             { render: i => `<td>${i.summary}</td>` },
-            { render: i => `<td>${searchLink(i.source_type || '검색', `${i.brand} ${(i.keywords&&i.keywords[0])||''} 블로그`)}</td>` },
+            { render: i => `<td>${sourceLink(i.source_type || '검색', i.url, [i.brand, ...(i.keywords||[])].filter(Boolean).join(' '))}</td>` },
         ]);
         renderTopicCards('blog-topics', result.topics, '');
         setStatus('blog', '', false);
@@ -1209,7 +1220,7 @@ JSON만:
             { render: i => `<td><span style="background:#edf2f7;padding:2px 8px;border-radius:4px;font-size:0.82rem;font-weight:600;">${i.event_type}</span></td>` },
             { render: i => `<td>${kwHtml(i.keywords)}</td>` },
             { render: i => `<td>${i.summary}</td>` },
-            { render: i => `<td>${searchLink(i.source_type || '검색', `${i.brand} ${i.event_type||''}`)}</td>` },
+            { render: i => `<td>${sourceLink(i.source_type || '검색', i.url, [i.brand, i.event_type, ...(i.keywords||[])].filter(Boolean).join(' '))}</td>` },
         ], 20, 'event-showMoreWrap');
         renderTopicCards('event-topics', result.topics, '');
         setStatus('event', '', false);
