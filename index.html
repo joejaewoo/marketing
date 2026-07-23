@@ -429,7 +429,7 @@ const INTERNAL_CONTEXT = `[즐거움의힘 어학원 내부 자료 — 아래 �
 - 위 교육 방식·강점을 근거로, 광명 지역 학부모 정서와 유치~초등 중심(일부 예비중)에 맞게 기획하라.
 - 기존 자산을 새 버전으로 업그레이드하거나 자연스럽게 이어지는 신규 기획을 제안하라.
 - 현장에서 원장·강사가 직접 실행 가능한 기획 우선(오프라인 + 영상 대체가 기본).
-- 출력은 반드시 유효한 JSON 하나만. 문자열 값 안에서는 큰따옴표(") 대신 작은따옴표(')를 사용하라.`;
+- 출력은 코드블록·설명 없이 표준 JSON 하나만. 모든 key와 문자열은 반드시 큰따옴표(")로 감싼다. 문자열 값 안에 따옴표가 필요하면 홑따옴표(')를 쓴다. 후행 콤마·줄바꿈 문자 금지.`;
 
 // Populate brand panels
 ['sem-brandPanel','blog-brandPanel','event-brandPanel'].forEach(id => {
@@ -551,6 +551,12 @@ function tryParseJSON(text) {
     // 후행 콤마 제거 후 재시도
     let t2 = t.replace(/,\s*([}\]])/g, '$1');
     try { return JSON.parse(t2); } catch (e) {}
+    // 작은따옴표로 감싼 key 보정 (예: 'keywords': → "keywords":) — key엔 아포스트로피 없음
+    let t2b = t2.replace(/([{,]\s*)'([A-Za-z0-9_]+)'(\s*:)/g, '$1"$2"$3');
+    try { return JSON.parse(t2b); } catch (e) {}
+    // 작은따옴표로 감싼 값 보정 (아포스트로피 없는 값에 한해)
+    let t2c = t2b.replace(/:(\s*)'([^']*)'(\s*[,}\]])/g, ':$1"$2"$3');
+    try { return JSON.parse(t2c); } catch (e) {}
     // 잘린 출력 복구: 마지막으로 온전히 닫힌 지점까지 자른 뒤 괄호 균형 맞추기
     let best = null, depth = 0, inStr = false, esc = false, lastComplete = -1;
     for (let i = 0; i < t.length; i++) {
