@@ -402,7 +402,7 @@
 // ============================================================================
 // SHARED CONFIG
 // ============================================================================
-const GEMINI_API_KEY = "AQ.Ab8RN6L45MZgCO9STqmDgH2KRS6QdKnlLh2vmCmd43OXIIe_3A";
+const GEMINI_API_KEY = "AIzaSyB8HusXVXdKis9IuqcnHWNM9tR8an3SlzY";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 const BRANDS = ['청담어학원','에이프릴어학원','정상어학원','최선어학원','정철어학원','폴리어학원','외대어학원','아발론어학원','ECC','SLP'];
@@ -545,11 +545,11 @@ async function geminiCall(prompt, useSearch = false, jsonMode = false) {
         const e = await res.json().catch(() => ({}));
         lastErr = e.error?.message || `상태 ${res.status}`;
         if ((res.status === 429 || res.status === 503) && attempt < waits.length) {
-            window.__rl = true;  // 한도 걸림 표시
+            window.__rl = true; window.__rlReason = lastErr;  // 한도 걸림 표시 + 사유 저장
             await new Promise(r => setTimeout(r, waits[attempt]));
             continue;  // 재시도
         }
-        if (res.status === 429 || res.status === 503) { window.__rl = true; throw new Error(`API 호출 한도 초과 (${res.status})`); }
+        if (res.status === 429 || res.status === 503) { window.__rl = true; window.__rlReason = lastErr; throw new Error(`API 호출 한도 초과 (${res.status}): ${lastErr}`); }
         throw new Error(`API 오류 (${res.status}): ${lastErr}`);
     }
     throw new Error(`API 호출 한도 초과: ${lastErr}`);
@@ -784,7 +784,7 @@ function renderProgram(id, program) {
 }
 
 function capItems(a, n) { return (a || []).slice(0, n || 45); }
-function emptyMsg(def) { return window.__rl ? 'API 호출 한도(429)에 걸렸습니다. 1~2분 후 다시 시도하거나, 선택한 브랜드·유형 수를 줄여 주세요.' : def; }
+function emptyMsg(def) { return window.__rl ? ('API 호출 한도(429)에 걸렸습니다. 1~2분 후 다시 시도하거나, 선택한 브랜드·유형 수를 줄여 주세요.' + (window.__rlReason ? ' [사유: ' + window.__rlReason + ']' : '')) : def; }
 function kwHtml(kws) { return (kws||[]).map(k => `<span style="background:#edf2f7;padding:2px 7px;border-radius:4px;font-size:0.8rem;margin:2px;display:inline-block;">${k}</span>`).join(' '); }
 function srcHtml(type) { return `<span class="source-tag" style="background:${SRC_COLORS[type]||SRC_COLORS['기타']};">${type||'기타'}</span>`; }
 function linkify(text, url) { return url ? `<a href="${url}" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:none;font-weight:600;" title="${url}">${text} ↗</a>` : `<span style="font-weight:600;">${text}</span>`; }
