@@ -391,6 +391,8 @@
         <div id="event-showMoreWrap"></div>
         <h3 class="section-title">💡 즐거움의힘 어학원 행사 기획안 (Top 5)</h3>
         <div id="event-topics"></div>
+        <h3 class="section-title">🗓️ 4주 연계 운영안</h3>
+        <div id="event-program"></div>
     </div>
 </div>
 
@@ -722,22 +724,41 @@ function renderTable(tbodyId, items, columns, limit = 0, showMoreWrapId = null) 
     }
 }
 
+function nl2br(s) { return String(s == null ? '' : s).replace(/\n/g, '<br>'); }
 function renderTopicCards(id, topics, badgePrefix = '') {
     const container = document.getElementById(id); container.innerHTML = '';
     if (!topics?.length) return;
     topics.forEach(t => {
         const card = document.createElement('div'); card.className = 'topic-card';
         const badge = t.month ? `${t.month} 추천` : (t.type || '');
+        const meta = [];
+        if (t.place) meta.push(`📍 ${t.place}`);
+        if (t.grade) meta.push(`👧 ${t.grade}`);
         card.innerHTML = `
             ${badge ? `<div class="card-badge">${badgePrefix}${badge}</div>` : ''}
-            <h4 class="topic-title">${t.title}</h4>
-            <div class="topic-meta">🎯 ${t.target}</div>
+            <h4 class="topic-title">${t.title || ''}</h4>
+            <div class="topic-meta">🎯 ${t.target || ''}${meta.length ? ' · ' + meta.join(' · ') : ''}</div>
             ${t.basis_keywords ? `<div style="margin-bottom:0.8rem;">${t.basis_keywords.map(k => `<span class="kw-tag">📊 ${k}</span>`).join('')}</div>` : ''}
-            <p style="margin:0 0 0.8rem; line-height:1.7;">${t.intent}</p>
+            <p style="margin:0 0 0.8rem; line-height:1.7;">${nl2br(t.intent)}</p>
+            ${t.missions ? `<div style="background:#ebf8ff;border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:0.7rem;line-height:1.6;"><strong style="color:#2b6cb0;">🗣️ 영어 미션</strong><br>${nl2br(t.missions)}</div>` : ''}
+            ${(t.grade_low || t.grade_high) ? `<p style="margin:0 0 0.7rem;font-size:0.9rem;color:#4a5568;line-height:1.6;">${t.grade_low ? `<strong>👶 저학년</strong> ${t.grade_low}` : ''}${(t.grade_low && t.grade_high) ? '<br>' : ''}${t.grade_high ? `<strong>🧑 고학년</strong> ${t.grade_high}` : ''}</p>` : ''}
+            ${t.rewards ? `<p style="margin:0 0 0.7rem;font-size:0.9rem;color:#4a5568;line-height:1.6;"><strong>🏅 시상</strong> ${nl2br(t.rewards)}</p>` : ''}
             ${t.differentiator ? `<p style="margin:0; color:#2b6cb0; font-weight:600;">💎 차별점: ${t.differentiator}</p>` : ''}
         `;
         container.appendChild(card);
     });
+}
+
+// 4주 연계 운영안 렌더
+function renderProgram(id, program) {
+    const el = document.getElementById(id); if (!el) return;
+    if (!program?.length) { el.innerHTML = ''; return; }
+    el.innerHTML = program.map((w, idx) => `
+        <div class="topic-card" style="border-left-color:var(--accent);">
+            <div class="card-badge" style="background:var(--accent);">${w.week || (idx + 1) + '주차'}</div>
+            <h4 class="topic-title" style="font-size:1.1rem;margin-top:1.1rem;">${w.goal || ''}</h4>
+            <p style="margin:0;line-height:1.7;">${nl2br(w.activity)}</p>
+        </div>`).join('');
 }
 
 function capItems(a, n) { return (a || []).slice(0, n || 45); }
@@ -1191,26 +1212,38 @@ JSON 배열: [{"brand":"${brand}","period":"시기","event_type":"${evType}","ke
 [수집 데이터]
 ${JSON.stringify(capItems(deduped), null, 1)}
 
-분석하여 **즐거움의힘 어학원의 행사 세부 기획안**을 만들어라.
+위 경쟁사 행사 데이터를 참고하되, 아래 [이벤트 기획 지침]에 따라 **즐거움의힘 어학원이 바로 실행할 수 있는 이벤트 기획안**을 만들어라.
+
+[이벤트 기획 지침]
+- 대상: 초등 1~6학년. 학원 안에서 하는 형태와 집에서 가족과 함께 참여하는 형태 모두 활용.
+- 단순히 놀고 끝나지 말고 말하기·읽기·쓰기·듣기 중 최소 하나의 학습 효과 포함. 단 Got Talent 같은 영어와 무관한 재능 무대도 일부 허용.
+- 영어를 잘하는 학생만 돋보이지 않게, 실력이 부족한 학생도 부담 없이 참여 가능하게.
+- 성적이 아니라 참여·노력·용기·성장에 보상. 시상명은 다양하게(예: Perfect Streak 꾸준히 참여, Confident Speaker 용기 있게 말한, Most Improved 가장 성장, Creative Speaker 창의적, Family Star 가족과 함께). 상품은 저비용(인증서·스티커·배지·문구류·간식·자리 선택권·숙제 감면권·선생님 도우미권 등).
+- 준비 비용·교사 부담은 작게. 사진·짧은 영상(30초~1분)·활동지·인증서로 결과를 남기고 학부모에게 공유하기 쉽게. 얼굴 공개가 부담인 학생은 음성·뒷모습·활동사진·활동지로 대체 가능.
+- 저학년은 단어·짧은 문장, 고학년은 이유 설명·질문답변·짧은 발표로 난이도 차등.
+- 추석·광복절·스승의날·어버이날 등 시기 특징을 반영해도 좋음. 1회성뿐 아니라 1~4주 챌린지형도 포함.
+- 거창한 것보다 준비가 간단하고 반복 운영 가능한 것을 우선.
 
 1) keywords: 행사 관련 핵심 키워드 빈도 추출 (12~25개)
-2) topics: 즐거움의힘 어학원 행사 기획안 5개. 대형 행사만이 아니라 손쉽게 자주 할 수 있는 소규모 이벤트도 섞어라.
+2) topics: 핵심 이벤트 5개(대형 1~2 + 소규모/가정형 3~4 권장, 서로 다른 유형). 각 필드:
+   - type: 행사 유형
+   - title: 영문 이벤트명 + 한글 설명 (예: 'English Mission Passport 영어 미션 여권 챌린지')
+   - target: 목적/대상
+   - place: 학원 / 가정 / 혼합 중 하나
+   - grade: 추천 학년
+   - missions: 학생이 실제 수행할 구체적 영어 미션 + 사용할 쉬운 영어 표현(한글 뜻 병기). 여러 항목은 ' / '로 구분.
+   - grade_low: 저학년 난이도 조절 방법
+   - grade_high: 고학년 난이도 조절 방법
+   - rewards: 시상/보상 방식(시상명 포함)
+   - intent: 진행 방법·교사 역할·부모 역할·결과물·예상 효과를 3~6문장으로. 여러 문장은 ' / '로 구분.
+   - differentiator: 경쟁사 대비 차별점
+   - basis_keywords: 근거 키워드 2~3개
+3) program_4week: 위 이벤트들을 연결한 4주 운영안(1~4주차, 총 4개). 각 항목 week(예: '1주차'), goal(주차 목표), activity(주요 활동·학생 미션·가정 안내·보상을 2~4문장, ' / '로 구분).
 
-⚠️ 기획 방향:
-- 경쟁사가 어떻게 운영했는지 구체적으로 분석한 뒤, 즐거움의힘 어학원만의 차별화된 행사 기획
-- 각 행사의 목적(신규 유치, 재원생 만족, 브랜딩, 학부모 관계 등)을 명확히
-- 세부 운영 방향: 컨셉, 프로그램 구성, 홍보 방법, 예상 효과 포함
-- 5개 모두 서로 다른 행사 유형과 접근 (대형 1~2개 + 소규모 3~4개 권장)
-
-⚠️ 절대 금지:
-- 외부 전문가/저자 초청 기획은 가급적 지양(정말 가치 있는 경우에만 예외)
-- AI 활용 등 확실하지 않은 기술 도입
-- 학원 현장에서 직접 실행 불가능한 기획
-
-각 topic: type(행사 유형), title(행사명), target(대상), intent(세부 운영 방향 3~5문장), differentiator(경쟁사 대비 차별점), basis_keywords(근거 키워드 2~3개)
+⚠️ 문자열 값 안에는 줄바꿈 문자를 넣지 말고 ' / '로 구분하라.
 
 JSON만:
-{"keywords":[{"word":"","count":0}],"topics":[{"type":"","title":"","target":"","intent":"","differentiator":"","basis_keywords":[]}]}`);
+{"keywords":[{"word":"","count":0}],"topics":[{"type":"","title":"","target":"","place":"","grade":"","missions":"","grade_low":"","grade_high":"","rewards":"","intent":"","differentiator":"","basis_keywords":[]}],"program_4week":[{"week":"","goal":"","activity":""}]}`);
 
         setProgress('event', 100, '완료!');
         renderWordCloud('event-wordcloud', result.keywords);
@@ -1223,6 +1256,7 @@ JSON만:
             { render: i => `<td>${sourceLink(i.source_type || '검색', i.url, [i.brand, i.event_type, ...(i.keywords||[])].filter(Boolean).join(' '))}</td>` },
         ], 20, 'event-showMoreWrap');
         renderTopicCards('event-topics', result.topics, '');
+        renderProgram('event-program', result.program_4week);
         setStatus('event', '', false);
         modUI('event').results.style.display = 'block';
     } catch (err) { console.error(err); showError('event', err.message); }
